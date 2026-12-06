@@ -563,6 +563,7 @@ export const Navbar: React.FC = () => {
             >
               {isActive && (
                 <motion.div
+                  layout="position"
                   layoutId="activeMobileTab"
                   className="absolute inset-0 bg-white/25 dark:bg-[#007ABB]/20 rounded-2xl -z-0"
                   transition={{ type: 'spring', stiffness: 500, damping: 30 }}

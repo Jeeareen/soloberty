@@ -571,8 +571,24 @@ function MapPageContent() {
         </div>
       )}
 
-      {/* Bottom-Right Floating Map Action Buttons */}
-      <div className="absolute bottom-4 md:bottom-6 right-4 z-[999] flex flex-col items-center gap-2.5">
+      {/* Top-Right Floating Map Action Buttons */}
+      <div className="absolute top-4 right-4 z-[999] flex flex-col items-center gap-2.5">
+        {/* Locate Me / Navigation Button */}
+        <button
+          type="button"
+          onClick={requestBrowserLocation}
+          disabled={requestingLocation}
+          aria-label="Show my location"
+          title="Show my location"
+          className="w-11 h-11 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center text-[#007ABB] dark:text-[#B8E7FF] hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer disabled:opacity-70"
+        >
+          {requestingLocation ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <LocateFixed className="w-5 h-5" />
+          )}
+        </button>
+
         {/* Animated Search Events Here Button (Events mode only) */}
         {mapMode === 'events' && (
           <motion.button
@@ -602,22 +618,6 @@ function MapPageContent() {
             </motion.span>
           </motion.button>
         )}
-
-        {/* Locate Me / Navigation Button */}
-        <button
-          type="button"
-          onClick={requestBrowserLocation}
-          disabled={requestingLocation}
-          aria-label="Show my location"
-          title="Show my location"
-          className="w-11 h-11 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center text-[#007ABB] dark:text-[#B8E7FF] hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer disabled:opacity-70"
-        >
-          {requestingLocation ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
-          ) : (
-            <LocateFixed className="w-5 h-5" />
-          )}
-        </button>
       </div>
 
       {/* Error Card Overlay with Retry */}

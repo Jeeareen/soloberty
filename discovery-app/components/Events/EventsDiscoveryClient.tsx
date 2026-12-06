@@ -12,6 +12,7 @@ import {
   X,
   Compass,
   Calendar,
+  CalendarCheck,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -1033,7 +1034,7 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
               </div>
               <div className="space-y-1.5">
                 <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                  Sign in to RSVP
+                  Sign in to join event
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   Please log in to your Soloberty account to join community events.
