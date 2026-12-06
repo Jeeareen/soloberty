@@ -15,6 +15,8 @@ import {
   MapPin,
   SlidersHorizontal,
   Navigation,
+  LocateFixed,
+  Search,
   X,
   Users,
   Calendar,
@@ -90,6 +92,7 @@ function MapPageContent() {
   );
   const [mapEvents, setMapEvents] = useState<AppEvent[]>([]);
   const [eventsLoading, setEventsLoading] = useState(false);
+  const [searchHereTick, setSearchHereTick] = useState(0);
   const [selectedEvents, setSelectedEvents] = useState<AppEvent[]>([]);
   const [selectedEventTitle, setSelectedEventTitle] = useState<string>('');
   const [activeEventDetail, setActiveEventDetail] = useState<AppEvent | null>(null);
@@ -279,10 +282,14 @@ function MapPageContent() {
               navigator.geolocation.getCurrentPosition(
                 (pos) => {
                   if (isMounted) {
-                    setCurrentUserLocation({
+                    const detected = {
                       lat: pos.coords.latitude,
                       lng: pos.coords.longitude,
-                    });
+                    };
+                    setCurrentUserLocation(detected);
+                    if (!targetCoords && !queryFromCoords) {
+                      setManualLocationTarget({ ...detected, zoom: initialZoomLevel });
+                    }
                   }
                 },
                 () => { },
@@ -330,11 +337,18 @@ function MapPageContent() {
     async function loadEvents() {
       setEventsLoading(true);
       try {
-        const center = targetCoords || currentUserLocation || DEFAULT_CENTER;
+        const center =
+          searchHereTick > 0 && viewportBounds
+            ? {
+                lat: (viewportBounds.north + viewportBounds.south) / 2,
+                lng: (viewportBounds.east + viewportBounds.west) / 2,
+              }
+            : targetCoords || currentUserLocation || DEFAULT_CENTER;
         const eventParams = new URLSearchParams({
           lat: String(center.lat),
           lng: String(center.lng),
-          pageSize: '40',
+          pageSize: '100',
+          cacheOnly: 'true',
         });
         if (queryCity) {
           const code = extractCountryCode(decodeURIComponent(queryCity));
@@ -353,7 +367,20 @@ function MapPageContent() {
           ...commList,
           ...(Array.isArray(liveRes?.events) ? liveRes.events : []),
         ];
-        setMapEvents(combined);
+        const filtered =
+          searchHereTick > 0 && viewportBounds
+            ? combined.filter((ev) => {
+                const c = ev.coordinates;
+                if (!c || (c.lat === 0 && c.lng === 0)) return false;
+                return (
+                  c.lat >= viewportBounds.south &&
+                  c.lat <= viewportBounds.north &&
+                  c.lng >= viewportBounds.west &&
+                  c.lng <= viewportBounds.east
+                );
+              })
+            : combined;
+        setMapEvents(filtered);
       } finally {
         if (active) setEventsLoading(false);
       }
@@ -362,7 +389,7 @@ function MapPageContent() {
     return () => {
       active = false;
     };
-  }, [mapMode, currentUserLocation?.lat, currentUserLocation?.lng, targetCoords?.lat, targetCoords?.lng]);
+  }, [mapMode, currentUserLocation?.lat, currentUserLocation?.lng, targetCoords?.lat, targetCoords?.lng, searchHereTick]);
 
   // Auto-select focused event when arriving from an EventCard location tag
   const hasAutoSelectedEventRef = useRef(false);
@@ -543,6 +570,55 @@ function MapPageContent() {
           <span>Searching area...</span>
         </div>
       )}
+
+      {/* Bottom-Right Floating Map Action Buttons */}
+      <div className="absolute bottom-4 md:bottom-6 right-4 z-[999] flex flex-col items-center gap-2.5">
+        {/* Animated Search Events Here Button (Events mode only) */}
+        {mapMode === 'events' && (
+          <motion.button
+            type="button"
+            onClick={() => setSearchHereTick((t) => t + 1)}
+            disabled={eventsLoading}
+            aria-label="Search events at this location"
+            title="Search events at this location"
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
+            animate={
+              eventsLoading
+                ? { scale: [1, 1.08, 1], transition: { repeat: Infinity, duration: 0.9 } }
+                : { scale: 1 }
+            }
+            className="w-11 h-11 rounded-full bg-[#C25000] hover:bg-[#A84400] text-white shadow-lg shadow-[#C25000]/30 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-80"
+          >
+            <motion.span
+              animate={
+                eventsLoading
+                  ? { rotate: [0, -15, 15, 0], transition: { repeat: Infinity, duration: 0.7 } }
+                  : { rotate: 0 }
+              }
+              className="flex items-center justify-center"
+            >
+              <Search className="w-5 h-5" />
+            </motion.span>
+          </motion.button>
+        )}
+
+        {/* Locate Me / Navigation Button */}
+        <button
+          type="button"
+          onClick={requestBrowserLocation}
+          disabled={requestingLocation}
+          aria-label="Show my location"
+          title="Show my location"
+          className="w-11 h-11 rounded-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center text-[#007ABB] dark:text-[#B8E7FF] hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition-all cursor-pointer disabled:opacity-70"
+        >
+          {requestingLocation ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <LocateFixed className="w-5 h-5" />
+          )}
+        </button>
+      </div>
 
       {/* Error Card Overlay with Retry */}
       {error && (
@@ -856,7 +932,7 @@ function MapPageContent() {
 
 export default function MapPage() {
   return (
-    <div className="relative w-full h-[calc(100vh-56px-60px)] md:h-[calc(100vh-56px)] overflow-hidden bg-[#F8FAFC] dark:bg-[#090D16]">
+    <div className="relative w-full h-[calc(100vh-44px-60px)] md:h-[calc(100vh-56px)] overflow-hidden bg-[#F8FAFC] dark:bg-[#090D16]">
       {/* Full-bleed frosted map preview backdrop behind Leaflet for fast LCP & clean loading state */}
       <div
         className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"

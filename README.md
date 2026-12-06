@@ -9,14 +9,15 @@ Soloberty is a full-stack, AI-native social and local-events discovery web appli
 ## What It Does
 
 * **MatchStack Feed (`/feed`)**: Swipeable/interactive member cards with 3D flip bio & interest galleries, location jump-to-map links, and AI-powered **"Why You Two?"** compatibility summaries (`/api/why-you-two`).
-* **Events Discovery (`/discover`)**: Paginated (15/page) local events grid combining **Ticketmaster Discovery API** events (with a curated European/Turkish mock fallback when no key is set) and **Firestore community events**. Includes:
+* **Events Discovery (`/discover`)**: Paginated (20/page) local events grid combining **Live Events** (synced from `tickets.dev` into Firebase Firestore via a daily Vercel cron job at `/api/events/sync`, with stale-cache and mock fallbacks) and **Firestore community events**. Includes:
+  * **Country & Category Filters + Source Tabs**: Country-filtered pagination with deduplication (including matching community events), renewed event categories, and spring-animated **All / Live Events / Community** tabs.
   * **Scout AI Event Concierge** (`/api/events/recommend`): Natural-language prompt search and one-click *"Recommend for me"* ranking based on the user's profile interests.
   * **Create / Edit / Delete Community Events** (`/api/events/community`): Custom `DateTimePicker`, live city autocomplete (`/api/location/search`), interactive Leaflet `LocationPickerMap`, and Cloudinary cover image uploads.
   * **Mandatory Host Attendance & Attendees Popover**: Paginated (5/page) floating attendees list with a unified orange **"Ask the event host"** chat button.
   * **Share Event in Chat**: Send formatted event invites directly into any friend's chat thread with **See Event** and **View on Map** action buttons.
-* **Interactive Map (`/map`)**: Leaflet + OpenStreetMap canvas with a **People | Events** spring toggle, km radius distance filter, 4-tier zoom clustering (Continents → Countries → Cities → 1 km proximity clusters), paginated 2-item cluster lists, and smooth `flyTo` animations from Feed/Discover/Chat.
-* **Real-Time Chat & Generative AI Icebreakers (`/chat`)**: Persistent Firestore conversations with unread badges, push notifications, and streaming `suggestIcebreakers` generative UI tool states (`partial-call` → `call` → `result` → `error`).
-* **Profile & Onboarding (`/profile`, `/auth/signup`, `/auth/login`)**: Multi-step signup wizard with AI bio drafting (`/api/bio`), Cloudinary media management, dark/light theme, Dev Mode toggle, and reduced-motion support.
+* **Interactive Map (`/map`)**: Leaflet + OpenStreetMap canvas with a **People | Events** spring toggle, km radius distance filter, exact venue geocoding (ArcGIS primary with Photon/Nominatim fallbacks), zoom-aware pixel clustering, paginated 2-item cluster lists, a **Locate Me** button (`LocateFixed`) + automatic centering when browser geolocation is granted, an animated **Search this area** button (in Events mode) that queries Firestore-cached events within the visible map bounds, and smooth `flyTo` animations from Feed/Discover/Chat.
+* **Real-Time Chat & Generative AI Icebreakers (`/chat`)**: Persistent Firestore conversations with unread badges, push notifications, auth-guarded routing (redirecting logged-out visits to `/auth/login?redirect=...` so notification clicks return straight to the target chat after sign-in), and streaming `suggestIcebreakers` generative UI tool states (`partial-call` → `call` → `result` → `error`).
+* **Profile & Onboarding (`/profile`, `/auth/signup`, `/auth/verify-email`, `/auth/login`)**: Multi-step signup wizard with email verification, AI bio drafting (`/api/bio`), Cloudinary media management, dark/light theme, reduced-motion support, and in-app login prompt modals for gated actions (notifications & event RSVPs).
 
 ---
 
@@ -38,7 +39,7 @@ Soloberty is a full-stack, AI-native social and local-events discovery web appli
 * **Node.js 20+** and **npm**
 * A **Firebase** project (Auth + Firestore)
 * A **Google AI Studio** API key (`GOOGLE_GENERATIVE_AI_API_KEY`)
-* *(Optional)* **Cloudinary** account for image uploads and **Ticketmaster Discovery API** key for live external events
+* *(Optional)* **Cloudinary** account for image uploads and a **`tickets.dev`** API key for live external events syncing
 
 ### 1. Clone & Install
 ```bash
@@ -83,7 +84,8 @@ npm run test:e2e     # Playwright end-to-end tests
 | `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` | Client | Optional | Unsigned upload preset for client-side Cloudinary uploads. |
 | `CLOUDINARY_API_KEY` | Server | Optional | Server-side Cloudinary asset deletion (`/api/cloudinary/delete`). |
 | `CLOUDINARY_API_SECRET` | Server | Optional | Server-side Cloudinary signature for asset deletion. |
-| `TICKETMASTER_API_KEY` | Server | Optional | Live Ticketmaster Discovery API events (`/api/events`). If omitted, the app automatically falls back to curated mock events in `discovery-app/lib/events/mockEvents.ts`. *(Note: Production currently runs on the mock fallback because the Ticketmaster developer account application is still pending approval — "Your application for an account is currently pending approval. Once it has been approved, you will receive another email containing information about how to log in, set your password, and other details." Dropping the key into `.env.local` / Vercel activates live Ticketmaster results with zero code changes.)* |
+| `TICKETS_DEV_API_KEY` | Server | Optional | Syncs live external events from `tickets.dev` into Firebase Firestore (`/api/events/sync` & `/api/events`). If omitted or rate-limited, the app serves stale cached events from Firestore or falls back to curated mock events in `discovery-app/lib/events/mockEvents.ts`. |
+| `CRON_SECRET` | Server | Optional | Authorizes daily Vercel cron requests to `/api/events/sync` (configured in `discovery-app/vercel.json`). |
 
 ---
 
@@ -94,15 +96,16 @@ discovery-app/
 ├── app/
 │   ├── page.tsx                        # Interactive WebGL fragment shader hero & auth routing
 │   ├── feed/page.tsx                   # SSR MatchStack discovery feed
-│   ├── discover/page.tsx               # SSR Events Discovery page (Ticketmaster + Firestore + Scout AI)
-│   ├── map/page.tsx                    # Leaflet map with People | Events toggle & zoom clustering
-│   ├── chat/page.tsx                   # Conversation list & IndividualChat loader
-│   ├── profile/ & auth/                # Profile editor, signup wizard, login
+│   ├── discover/page.tsx               # SSR Events Discovery page (Firestore Live Events + Community + Scout AI)
+│   ├── map/page.tsx                    # Leaflet map with People | Events toggle & zoom-aware pixel clustering
+│   ├── chat/page.tsx                   # Auth-guarded conversation list & IndividualChat loader
+│   ├── profile/ & auth/                # Profile editor, signup wizard, email verification, login with redirect
 │   └── api/
 │       ├── chat/route.ts               # Streaming Scout AI chat + suggestIcebreakers tool
 │       ├── bio/route.ts                # AI first-person bio generator
 │       ├── why-you-two/route.ts        # Structured-output compatibility generator
-│       ├── events/route.ts             # Ticketmaster Discovery API proxy (5m cache + mock fallback)
+│       ├── events/route.ts             # Firestore-backed Live Events API (venue geocoding + CDN cache + fallback)
+│       ├── events/sync/route.ts        # Daily Vercel cron sync from tickets.dev into Firestore
 │       ├── events/community/route.ts   # Firebase Admin CRUD, RSVP, and attendee name resolution
 │       ├── events/recommend/route.ts   # Scout AI event recommender
 │       ├── location/search/route.ts    # Photon/OSM city autocomplete geocoder
@@ -141,7 +144,8 @@ Exceeding a limit returns HTTP `429 Too Many Requests` with a `Retry-After` head
 * **Server-Side Community Events via Firebase Admin**: Routing community event creation, edits, deletion, and RSVPs through `/api/events/community` keeps Firestore client rules strict while enforcing `hostId` ownership checks, mandatory creator attendance, and single-round-trip `db.getAll()` attendee name resolution.
 * **Lazy-Loaded Heavy Modals**: `CreateEventModal` (Leaflet map picker + Cloudinary) and `ShareEventModal` (Firestore conversations) are dynamically imported with `ssr: false` and mounted only when opened, keeping ~197 KiB of unused JS off the initial `/discover` load.
 * **Cross-Browser 3D Card Flips (Safari/WebKit)**: Added Safari-only symmetric midpoint visibility/opacity transitions and moved border/radius styling onto individual card faces so 3D `rotateY(180deg)` flips never mirror or bleed through in WebKit while staying untouched in Chrome and Firefox.
-* **4-Tier Map Clustering Without External Cluster Plugins**: Implemented deterministic Continent → Country → City → 1 km proximity clustering directly on Leaflet `LayerGroup` for both People and Events, paired with a full-bleed frosted map preview backdrop for fast LCP.
+* **Firestore-Backed Live Events Cache & Venue Geocoding**: Instead of hitting `tickets.dev` on every user request, live events are synced daily via Vercel cron (`/api/events/sync`) into Firestore (`lib/events/liveEventsCache.ts`) with Edge CDN cache headers and stale-cache fallback on rate limits. Individual event venues are geocoded via ArcGIS (with Photon/Nominatim fallbacks) so markers pin to exact venue coordinates rather than city centers.
+* **Zoom-Aware Pixel Clustering Without External Cluster Plugins**: Implemented deterministic zoom-aware pixel clustering directly on Leaflet `LayerGroup` for both People and Events, paired with a full-bleed frosted map preview backdrop for fast LCP.
 
 ---
 

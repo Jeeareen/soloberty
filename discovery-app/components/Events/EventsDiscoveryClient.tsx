@@ -31,6 +31,7 @@ import {
   deleteCommunityEvent,
 } from '../../lib/events/firestoreEvents';
 import { EventCard } from './EventCard';
+import { LoadingSpinner } from '../LoadingSpinner';
 
 const CreateEventModal = dynamic(
   () => import('./CreateEventModal').then((mod) => mod.CreateEventModal),
@@ -216,6 +217,7 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
   const [editingEvent, setEditingEvent] = useState<AppEvent | null>(null);
   const [sharingEvent, setSharingEvent] = useState<AppEvent | null>(null);
   const [rsvpBusyId, setRsvpBusyId] = useState<string | null>(null);
+  const [showRsvpLoginModal, setShowRsvpLoginModal] = useState(false);
   const [deleteBusyId, setDeleteBusyId] = useState<string | null>(null);
 
   // AI Event Finder state
@@ -466,7 +468,7 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
 
   const handleToggleRsvp = async (event: AppEvent) => {
     if (!user?.uid) {
-      alert('Please sign in to RSVP to community events.');
+      setShowRsvpLoginModal(true);
       return;
     }
     const currentlyGoing = event.attendees.includes(user.uid);
@@ -514,11 +516,11 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
   };
 
   return (
-    <div className="w-full max-w-6xl ml-[max(0px,calc((100vw-72rem)/2))] px-4 sm:px-6 pt-6 pb-24 md:pb-12 space-y-6 min-h-[calc(100vh-56px)]">
+    <div className="w-full max-w-6xl ml-[max(0px,calc((100vw-72rem)/2))] px-4 sm:px-6 pt-2.5 sm:pt-6 pb-24 md:pb-12 space-y-2.5 sm:space-y-6 min-h-[calc(100vh-56px)]">
       {/* Top Header */}
       <div className="flex items-center justify-between gap-2 sm:gap-4">
-        <h1 className="inline-flex items-center gap-2 sm:gap-2.5 text-xl sm:text-3xl font-extrabold font-heading text-slate-900 dark:text-white min-w-0">
-          <Compass className="w-6 h-6 sm:w-8 sm:h-8 shrink-0" />
+        <h1 className="inline-flex items-center gap-1.5 sm:gap-2.5 text-lg sm:text-3xl font-extrabold font-heading text-slate-900 dark:text-white min-w-0">
+          <Compass className="w-5 h-5 sm:w-8 sm:h-8 shrink-0" />
           <span className="truncate">Discover Events</span>
         </h1>
 
@@ -528,25 +530,25 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
             setEditingEvent(null);
             setIsCreateOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl bg-[#B84A00] hover:bg-[#9E3F00] text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-[#B84A00]/20 transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-2xl bg-[#B84A00] hover:bg-[#9E3F00] text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-[#B84A00]/20 transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
         >
-          <Plus className="w-4 h-4 shrink-0" />
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
           <span>Create Event</span>
         </button>
       </div>
 
       {/* Scout AI Event Finder Bar */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5 sm:p-4 shadow-sm space-y-2 sm:space-y-3">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             if (!aiPrompt.trim()) return;
             runAiSearch();
           }}
-          className="flex flex-col sm:flex-row gap-2.5"
+          className="flex flex-col sm:flex-row gap-1.5 sm:gap-2.5"
         >
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               maxLength={300}
@@ -554,15 +556,15 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
               onChange={(e) => setAiPrompt(e.target.value)}
               aria-label="Search events with Scout AI"
               placeholder="Ask Scout AI: e.g. 'chill live music this weekend' or 'outdoor sports'..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007ABB]"
+              className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-1.5 sm:py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007ABB]"
             />
           </div>
 
-          <div className="flex items-stretch gap-2">
+          <div className="flex items-stretch gap-1.5 sm:gap-2">
             <button
               type="submit"
               disabled={aiLoading || loading || !aiPrompt.trim()}
-              className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 rounded-xl bg-[#007ABB] hover:bg-[#00669E] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="flex-1 sm:flex-none px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-xl bg-[#007ABB] hover:bg-[#00669E] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {aiLoading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
@@ -579,7 +581,7 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
                 setAiPrompt('');
                 runAiSearch('');
               }}
-              className="flex-1 sm:flex-none px-3 sm:px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all cursor-pointer disabled:opacity-60"
+              className="flex-1 sm:flex-none px-3 sm:px-3.5 py-1.5 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all cursor-pointer disabled:opacity-60"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#CC5500] dark:text-[#FF8533] shrink-0" />
               <span>Recommend for me</span>
@@ -610,11 +612,11 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
       </section>
 
       {/* Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 w-full min-w-0">
         {/* Left: Country & Category Dropdowns */}
         <div
           ref={filterDropdownsRef}
-          className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0"
+          className="flex flex-wrap items-center gap-1.5 sm:gap-2 self-start sm:self-center shrink-0"
         >
           {/* Country Dropdown */}
           <div className="relative">
@@ -626,7 +628,7 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
                 setShowCategoryPicker(false);
                 setShowCountryPicker((prev) => !prev);
               }}
-              className={`h-9 px-3.5 rounded-full text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer border ${
+              className={`h-7 sm:h-9 px-3 sm:px-3.5 rounded-full text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer border ${
                 selectedCountry
                   ? 'bg-[#007ABB] border-transparent text-white shadow-sm'
                   : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -684,7 +686,7 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
                 setShowCountryPicker(false);
                 setShowCategoryPicker((prev) => !prev);
               }}
-              className={`h-9 px-3.5 rounded-full text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer border ${
+              className={`h-7 sm:h-9 px-3 sm:px-3.5 rounded-full text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer border ${
                 selectedCategory !== 'All'
                   ? 'bg-[#007ABB] border-transparent text-white shadow-sm'
                   : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -736,7 +738,7 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
         </div>
 
         {/* Right: Source Tabs with Spring Sliding Pill */}
-        <div className="inline-flex items-center flex-nowrap h-9 w-full sm:w-auto justify-between sm:justify-start p-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 self-start sm:self-center shrink-0">
+        <div className="inline-flex items-center flex-nowrap h-8 sm:h-9 w-full sm:w-auto justify-between sm:justify-start p-0.5 sm:p-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 self-start sm:self-center shrink-0">
           {(
             [
               { id: 'all', label: 'All' },
@@ -751,7 +753,7 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setSelectedSource(tab.id)}
-                className={`relative h-7 px-2.5 sm:px-3 rounded-full text-[11px] sm:text-xs font-bold inline-flex items-center justify-center transition-colors duration-150 active:scale-95 cursor-pointer whitespace-nowrap ${
+                className={`relative h-[26px] sm:h-7 px-2.5 sm:px-3 rounded-full text-[11px] sm:text-xs font-bold inline-flex items-center justify-center transition-colors duration-150 active:scale-95 cursor-pointer whitespace-nowrap ${
                   isSelected
                     ? 'text-white'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -806,27 +808,7 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
           aria-live="polite"
           className="min-h-[38vh] flex flex-col items-center justify-center gap-4 py-12"
         >
-          <style>{`
-            @keyframes soloberty-accel-spin {
-              0% { transform: rotate(0deg); }
-              100% { transform: rotate(360deg); }
-            }
-          `}</style>
-          <div className="relative flex items-center justify-center w-14 h-14">
-            <div className="absolute inset-0 rounded-full border-4 border-slate-200/80 dark:border-slate-800" />
-            <div
-              className="w-14 h-14 rounded-full"
-              style={{
-                background:
-                  'conic-gradient(from 0deg, transparent 0deg, rgba(0, 122, 187, 0.25) 35deg, #007ABB 85deg, #007ABB 125deg, rgba(0, 122, 187, 0.25) 175deg, transparent 210deg, transparent 360deg)',
-                WebkitMask:
-                  'radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px))',
-                mask:
-                  'radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px))',
-                animation: 'soloberty-accel-spin 0.95s cubic-bezier(0.7, 0.05, 0.3, 0.95) infinite',
-              }}
-            />
-          </div>
+          <LoadingSpinner size="lg" />
           <p className="text-sm font-bold text-slate-600 dark:text-slate-300 tracking-tight transition-opacity duration-300">
             {[
               activeCountryCode
@@ -1027,6 +1009,59 @@ export const EventsDiscoveryClient: React.FC<EventsDiscoveryClientProps> = ({
           </div>
         </div>
       )}
+
+      {/* Custom In-App Login Prompt Modal for Event RSVP */}
+      <AnimatePresence>
+        {showRsvpLoginModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[2200] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
+            onClick={() => setShowRsvpLoginModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 10 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 text-center space-y-4"
+            >
+              <div className="mx-auto w-12 h-12 rounded-2xl bg-[#E8F4FC] dark:bg-[#007ABB]/20 text-[#007ABB] dark:text-[#B8E7FF] flex items-center justify-center">
+                <CalendarCheck className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  Sign in to RSVP
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Please log in to your Soloberty account to join community events.
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowRsvpLoginModal(false)}
+                  className="flex-1 py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowRsvpLoginModal(false);
+                    router.push('/auth/login?redirect=/discover');
+                  }}
+                  className="flex-1 py-2.5 px-4 rounded-2xl bg-[#007ABB] hover:bg-[#00669E] text-white text-xs font-extrabold shadow-md shadow-[#007ABB]/20 transition-all active:scale-95 cursor-pointer"
+                >
+                  Log In
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

@@ -970,10 +970,10 @@ export const ProfileEditor: React.FC = () => {
       {/* Top Header & Edit Mode Toggle Button (renders immediately for fast LCP & 0 CLS) */}
       <div className="flex items-center justify-between gap-3 px-1">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl sm:text-4xl font-heading font-extrabold tracking-tight text-slate-900 dark:text-white">
             My Profile
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
             {isEditMode
               ? 'Edit your location, bio, interests, and profile pictures'
               : 'Your public Soloberty member profile and card preview'}
@@ -1015,7 +1015,7 @@ export const ProfileEditor: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsEditMode(true)}
-            className="px-3 sm:px-5 py-2 sm:py-2.5 bg-[#007ABB] hover:bg-[#0088CC] text-white dark:bg-[#B8E7FF] dark:hover:bg-[#99D8FF] dark:text-slate-900 text-[11px] sm:text-sm font-extrabold rounded-xl shadow-md shadow-[#007ABB]/20 transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap active:scale-95 cursor-pointer"
+            className="w-20 sm:w-auto px-2.5 sm:px-5 py-2 sm:py-2.5 bg-[#007ABB] hover:bg-[#0088CC] text-white dark:bg-[#B8E7FF] dark:hover:bg-[#99D8FF] dark:text-slate-900 text-[11px] sm:text-sm font-extrabold rounded-xl shadow-md shadow-[#007ABB]/20 transition-all flex items-center justify-center gap-1.5 sm:gap-2 shrink-0 whitespace-normal sm:whitespace-nowrap text-center leading-tight active:scale-95 cursor-pointer"
           >
             <Pencil className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             Edit Profile

@@ -69,6 +69,7 @@ export const Navbar: React.FC = () => {
   const { unreadCount } = useUnreadMessages();
   const { notificationsEnabled, toggleNotifications } = useNotification();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showNotifLoginModal, setShowNotifLoginModal] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [devMode, setDevMode] = useState(false);
@@ -100,10 +101,10 @@ export const Navbar: React.FC = () => {
         new CustomEvent('soloberty_reduced_motion_change', { detail: storedReduced })
       );
 
-      const storedDevMode = localStorage.getItem('soloberty_dev_mode') === 'true';
-      setDevMode(storedDevMode);
+      setDevMode(false);
+      localStorage.removeItem('soloberty_dev_mode');
       window.dispatchEvent(
-        new CustomEvent('soloberty_dev_mode_change', { detail: storedDevMode })
+        new CustomEvent('soloberty_dev_mode_change', { detail: false })
       );
     } catch {
       // ignore storage errors
@@ -206,15 +207,15 @@ export const Navbar: React.FC = () => {
   return (
     <>
       {/* Top Header Navbar */}
-      <header className="sticky top-0 z-50 w-screen max-w-none bg-[#007ABB] dark:bg-[#B8E7FF] shadow-md h-14 transition-colors duration-200">
+      <header className="sticky top-0 z-50 w-screen max-w-none bg-[#007ABB] dark:bg-[#B8E7FF] shadow-md h-11 md:h-14 transition-colors duration-200">
         <div className="w-full flex items-center justify-between px-4 sm:px-8 h-full min-w-0 relative">
           {/* Brand Logo & Title (Left-aligned) */}
           <div className="flex items-center shrink-0">
             <Link
               href="/"
-              className="flex items-center gap-2 text-lg sm:text-xl font-heading font-extrabold text-white dark:text-slate-900 tracking-tight hover:opacity-90 transition-colors"
+              className="flex items-center gap-1.5 md:gap-2 text-base md:text-xl font-heading font-extrabold text-white dark:text-slate-900 tracking-tight hover:opacity-90 transition-colors"
             >
-              <SolobertyLogo className="w-7 h-7 fill-white dark:fill-slate-900" />
+              <SolobertyLogo className="w-6 h-6 md:w-7 md:h-7 fill-white dark:fill-slate-900" />
               Soloberty
             </Link>
           </div>
@@ -348,7 +349,14 @@ export const Navbar: React.FC = () => {
 
                     {/* Notifications Toggle Tile */}
                     <button
-                      onClick={toggleNotifications}
+                      onClick={() => {
+                        if (!user) {
+                          setMenuOpen(false);
+                          setShowNotifLoginModal(true);
+                          return;
+                        }
+                        toggleNotifications();
+                      }}
                       className="w-full p-3 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100/80 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-700/80 rounded-2xl flex items-center justify-between transition-colors text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007ABB]"
                     >
                       <div className="flex items-center gap-2.5">
@@ -435,35 +443,7 @@ export const Navbar: React.FC = () => {
                       </div>
                     </button>
 
-                    {/* Dev Mode Toggle */}
-                    <button
-                      type="button"
-                      onClick={toggleDevMode}
-                      className="w-full p-3 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100/80 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-700/80 rounded-2xl flex items-center justify-between transition-colors cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007ABB]"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <div className="p-1.5 bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 rounded-xl">
-                          <Code2 className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <div className="text-xs font-bold text-slate-900 dark:text-white">Dev Mode</div>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                            {devMode ? 'Labs & Health Visible' : 'Hidden for Users'}
-                          </div>
-                        </div>
-                      </div>
-                      <div
-                        className={`w-10 h-6 rounded-full p-1 transition-colors flex items-center ${
-                          devMode ? 'bg-[#007ABB] dark:bg-[#B8E7FF]' : 'bg-slate-300 dark:bg-slate-700'
-                        }`}
-                      >
-                        <motion.div
-                          className="w-4 h-4 bg-white dark:bg-slate-900 rounded-full shadow-sm"
-                          animate={{ x: devMode ? 16 : 0 }}
-                          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                        />
-                      </div>
-                    </button>
+                    {/* Dev Mode Toggle hidden & disabled */}
 
                     {/* Dev-only Tools: Health Status & Motion Lab */}
                     {devMode && (
@@ -602,6 +582,60 @@ export const Navbar: React.FC = () => {
           );
         })}
       </nav>
+
+      {/* Login Prompt Modal for Notifications */}
+      <AnimatePresence>
+        {showNotifLoginModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[2200] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
+            onClick={() => setShowNotifLoginModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 10 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 text-center space-y-4"
+            >
+              <div className="mx-auto w-12 h-12 rounded-2xl bg-orange-100 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                <Bell className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  Log in to enable notifications
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Sign in to your Soloberty account so we can send you message and event alerts.
+                </p>
+              </div>
+              <div className="flex items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowNotifLoginModal(false)}
+                  className="flex-1 py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowNotifLoginModal(false);
+                    router.push('/auth/login');
+                  }}
+                  className="flex-1 py-2.5 px-4 rounded-2xl bg-[#007ABB] hover:bg-[#00669E] text-white text-xs font-extrabold shadow-md shadow-[#007ABB]/20 transition-all active:scale-95 cursor-pointer inline-flex items-center justify-center gap-1.5"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Log In</span>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };

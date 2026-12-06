@@ -134,7 +134,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-white flex flex-col items-center justify-center p-4 sm:p-6 font-sans transition-colors duration-200">
+    <div className="min-h-[calc(100dvh-44px-60px)] sm:min-h-screen bg-slate-50 dark:bg-[#090D16] text-slate-900 dark:text-white flex flex-col items-center justify-start sm:justify-center pt-3 px-4 pb-20 sm:p-6 font-sans transition-colors duration-200">
       <div className="w-full max-w-xl space-y-4">
         {/* Card Container (exact same fixed size as SignupWizard) */}
         <div className="w-full h-[580px] bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between text-slate-900 dark:text-white overflow-hidden">

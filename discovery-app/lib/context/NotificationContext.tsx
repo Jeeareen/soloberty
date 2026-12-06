@@ -49,16 +49,16 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   // Initialize preference per user from localStorage & register service worker if already granted
   useEffect(() => {
     try {
+      if (!user?.uid) {
+        setNotificationsEnabled(false);
+        return;
+      }
       const stored = localStorage.getItem(`soloberty_notifications_enabled_${userScope}`);
       const isEnabled = stored === 'true';
       setNotificationsEnabled(isEnabled);
 
       if (isEnabled && isNotificationSupported() && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
-        if (user?.uid) {
-          registerFcmToken(user.uid).catch(() => { });
-        } else {
-          ensureMessagingServiceWorker().catch(() => { });
-        }
+        registerFcmToken(user.uid).catch(() => { });
       }
     } catch (e) {
       console.warn('[NotificationProvider init error]:', e);
@@ -66,6 +66,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   }, [user?.uid, userScope]);
 
   const toggleNotifications = useCallback(async () => {
+    if (!user?.uid) return;
     if (!notificationsEnabled) {
       const granted = await requestNotificationPermission();
       setNotificationsEnabled(true);

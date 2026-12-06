@@ -494,6 +494,7 @@ export async function GET(req: Request) {
   const apiKey = process.env.TICKETS_DEV_API_KEY;
   const isTestEnv = process.env.NODE_ENV === 'test' || apiKey === 'test-key';
   const bypassCache = searchParams.get('refresh') === '1';
+  const cacheOnly = searchParams.get('cacheOnly') === 'true';
 
   // 1. Read-through Firestore cache first so 100s/1000s of users share synced events with 0 tickets.dev calls
   if (!isTestEnv && !bypassCache) {
@@ -504,6 +505,19 @@ export async function GET(req: Request) {
       offset: sliceStart,
       limit: sliceLimit,
     });
+    if (cacheOnly) {
+      return NextResponse.json(
+        {
+          events: cached?.events ?? [],
+          total: cached?.total ?? 0,
+          hasMore: cached?.hasMore ?? false,
+          page,
+          pageSize: sliceLimit,
+          source: 'firestore-cache',
+        },
+        { headers: CDN_CACHE_HEADERS }
+      );
+    }
     if (cached && cached.events.length > 0 && (cached.events.length >= sliceLimit || !cached.hasMore)) {
       return NextResponse.json(
         {

@@ -307,7 +307,7 @@ export const RenderCardFace: React.FC<{
                       `/chat?name=${encodeURIComponent(card.name)}&age=${card.age}&bio=${encodeURIComponent(card.bio)}&interests=${encodeURIComponent((card.interests || []).join(','))}&uid=${card.uid}&generate=true&token=${token}&from=feed`
                     );
                   }}
-                  className={`flex-1 py-3 px-3 bg-[#007ABB] hover:bg-[#0088CC] text-white dark:bg-[#B8E7FF] dark:hover:bg-[#99D8FF] dark:text-slate-900 text-xs font-extrabold rounded-xl shadow-md shadow-[#007ABB]/20 flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${activeBackFocus === 'chat' ? 'ring-4 ring-[#007ABB]/50 outline-none scale-[1.02]' : ''
+                  className={`flex-1 min-w-0 py-2.5 sm:py-3 px-2.5 sm:px-3 bg-[#007ABB] hover:bg-[#0088CC] text-white dark:bg-[#B8E7FF] dark:hover:bg-[#99D8FF] dark:text-slate-900 text-[11px] sm:text-xs font-extrabold rounded-xl shadow-md shadow-[#007ABB]/20 flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${activeBackFocus === 'chat' ? 'ring-4 ring-[#007ABB]/50 outline-none scale-[1.02]' : ''
                     }`}
                 >
                   <MessageSquare className="w-4 h-4 shrink-0" />
@@ -331,7 +331,7 @@ export const RenderCardFace: React.FC<{
                       onWhyYouTwo(card);
                     }
                   }}
-                  className={`flex-1 py-3 px-3 bg-[#C25000] hover:bg-[#A84400] text-white text-xs font-extrabold rounded-xl shadow-md shadow-[#C25000]/20 flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${activeBackFocus === 'whyYouTwo' ? 'ring-4 ring-[#C25000]/50 outline-none scale-[1.02]' : ''
+                  className={`flex-1 min-w-0 py-2.5 sm:py-3 px-2.5 sm:px-3 bg-[#C25000] hover:bg-[#A84400] text-white text-[11px] sm:text-xs font-extrabold rounded-xl shadow-md shadow-[#C25000]/20 flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer ${activeBackFocus === 'whyYouTwo' ? 'ring-4 ring-[#C25000]/50 outline-none scale-[1.02]' : ''
                     }`}
                 >
                   <Lightbulb className="w-4 h-4 shrink-0" />

@@ -761,7 +761,7 @@ export function IndividualChat({
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-56px-60px)] md:h-[calc(100vh-64px)] w-full max-w-full bg-[#F8FAFC] dark:bg-[#090D16]">
+    <div className="flex flex-col h-[calc(100vh-44px-60px)] md:h-[calc(100vh-64px)] w-full max-w-full bg-[#F8FAFC] dark:bg-[#090D16]">
       {/* Top Navigation Header */}
       <header className="relative h-16 flex items-center justify-between gap-3 px-4 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 shrink-0 z-30">
         <div className="flex items-center gap-3 min-w-0 flex-1">

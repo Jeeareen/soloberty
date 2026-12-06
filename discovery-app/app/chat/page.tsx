@@ -8,14 +8,15 @@ import { useAuth } from '../../lib/hooks/useAuth';
 import { useProfiles } from '../../hooks/useProfiles';
 import { useUnreadMessages } from '../../hooks/useUnreadMessages';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 const IndividualChat = dynamic(
   () => import('../../components/Chat/IndividualChat').then((mod) => mod.IndividualChat),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[calc(100vh-56px-60px)] md:h-[calc(100vh-64px)] items-center justify-center bg-[#F8FAFC] dark:bg-[#090D16]">
-        <div className="w-8 h-8 border-4 border-[#007ABB] border-t-transparent rounded-full animate-spin" />
+      <div className="flex h-[calc(100vh-44px-60px)] md:h-[calc(100vh-64px)] items-center justify-center bg-[#F8FAFC] dark:bg-[#090D16]">
+        <LoadingSpinner size="md" />
       </div>
     ),
   }
@@ -32,7 +33,7 @@ function tsToMillis(t: any): number {
 
 function ChatListShell() {
   return (
-    <div className="flex flex-col h-[calc(100vh-56px-60px)] md:h-[calc(100vh-64px)] w-full max-w-full bg-[#F8FAFC] dark:bg-[#090D16]">
+    <div className="flex flex-col h-[calc(100vh-44px-60px)] md:h-[calc(100vh-64px)] w-full max-w-full bg-[#F8FAFC] dark:bg-[#090D16]">
       <header className="h-16 flex items-center justify-between px-5 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div>
           <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">Messages</h1>
@@ -49,7 +50,7 @@ function ChatListShell() {
       </header>
       <div className="flex-1 overflow-y-auto p-4">
         <div className="flex justify-center items-center h-48">
-          <div className="w-8 h-8 border-4 border-[#007ABB] border-t-transparent rounded-full animate-spin" />
+          <LoadingSpinner size="md" />
         </div>
       </div>
     </div>
@@ -205,7 +206,7 @@ function SignedInChatList({ authUid }: { authUid: string }) {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-56px-60px)] md:h-[calc(100vh-64px)] w-full max-w-full bg-[#F8FAFC] dark:bg-[#090D16]">
+    <div className="flex flex-col h-[calc(100vh-44px-60px)] md:h-[calc(100vh-64px)] w-full max-w-full bg-[#F8FAFC] dark:bg-[#090D16]">
       {/* Header */}
       <header className="h-16 flex items-center justify-between px-5 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div>
@@ -273,7 +274,7 @@ function SignedInChatList({ authUid }: { authUid: string }) {
       <div className="flex-1 overflow-y-auto p-4 space-y-2">
         {profilesLoading || loadingChats ? (
           <div className="flex justify-center items-center h-48">
-            <div className="w-8 h-8 border-4 border-[#007ABB] border-t-transparent rounded-full animate-spin" />
+            <LoadingSpinner size="md" />
           </div>
         ) : chatItems.length === 0 ? (
           <EmptyConversationsState />
@@ -330,7 +331,7 @@ function ChatList() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-56px-60px)] md:h-[calc(100vh-64px)] w-full max-w-full bg-[#F8FAFC] dark:bg-[#090D16]">
+    <div className="flex flex-col h-[calc(100vh-44px-60px)] md:h-[calc(100vh-64px)] w-full max-w-full bg-[#F8FAFC] dark:bg-[#090D16]">
       <header className="h-16 flex items-center justify-between px-5 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div>
           <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">Messages</h1>
