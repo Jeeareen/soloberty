@@ -662,14 +662,25 @@ export function IndividualChat({
         createdAt: serverTimestamp(),
       });
 
-      // 3. Trigger background push notification endpoint
+      // 3. Trigger background push notification endpoint with Firestore display name
+      let resolvedSenderName = authUser?.displayName || '';
+      if (!resolvedSenderName && currentUid) {
+        try {
+          const senderSnap = await getDoc(doc(db, 'users', currentUid));
+          if (senderSnap.exists()) {
+            resolvedSenderName = senderSnap.data()?.name || '';
+          }
+        } catch {
+          // ignore lookup errors
+        }
+      }
       fetch('/api/notifications/push', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           receiverUid: uid,
           senderUid: currentUid,
-          senderName: authUser?.displayName || authUser?.email?.split('@')[0] || 'A Match',
+          senderName: resolvedSenderName || authUser?.email?.split('@')[0] || 'A Match',
           messageText: textMsg,
           conversationId,
         }),
@@ -768,8 +779,7 @@ export function IndividualChat({
           <button
             type="button"
             onClick={() => {
-              router.push(backTargetHref);
-              router.refresh();
+              window.location.assign(backTargetHref);
             }}
             aria-label="Back to messages"
             className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007ABB]"
