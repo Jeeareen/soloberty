@@ -556,6 +556,7 @@ export const Navbar: React.FC = () => {
             <Link
               key={item.href}
               href={item.href}
+              prefetch={item.href === '/chat' ? false : undefined}
               className={`relative flex flex-col items-center justify-center py-1 px-3.5 rounded-2xl text-[11px] font-extrabold transition-all active:scale-95 ${isActive
                   ? 'text-white dark:text-[#007ABB]'
                   : 'text-white/95 dark:text-slate-300 hover:text-white dark:hover:text-slate-100'

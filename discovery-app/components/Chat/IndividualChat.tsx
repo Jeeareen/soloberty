@@ -765,13 +765,17 @@ export function IndividualChat({
       {/* Top Navigation Header */}
       <header className="relative h-16 flex items-center justify-between gap-3 px-4 bg-white dark:bg-[#0F172A] border-b border-slate-200 dark:border-slate-800 shrink-0 z-30">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <Link
-            href={backTargetHref}
+          <button
+            type="button"
+            onClick={() => {
+              router.push(backTargetHref);
+              router.refresh();
+            }}
             aria-label="Back to messages"
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007ABB]"
+            className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007ABB]"
           >
             <ArrowLeft className="w-5 h-5" />
-          </Link>
+          </button>
 
           {/* Clickable Target User Name/Bio Info Area (With dropdown container) */}
           <div ref={profileDropdownRef} className="relative flex-1 min-w-0">
