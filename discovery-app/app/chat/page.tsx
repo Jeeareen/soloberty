@@ -346,7 +346,21 @@ function ChatList() {
 
 function ChatContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const { user: authUser, loading: authLoading } = useAuth();
   const rawParamName = searchParams.get('name');
+
+  useEffect(() => {
+    if (!authLoading && !authUser?.uid) {
+      const qs = searchParams.toString();
+      const returnTo = qs ? `/chat?${qs}` : '/chat';
+      router.replace(`/auth/login?redirect=${encodeURIComponent(returnTo)}`);
+    }
+  }, [authLoading, authUser?.uid, searchParams, router]);
+
+  if (authLoading || !authUser?.uid) {
+    return <ChatListShell />;
+  }
 
   if (!rawParamName) {
     return <ChatList />;

@@ -1,16 +1,23 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../lib/hooks/useAuth';
 import { LogIn, Mail, Lock, AlertCircle, Loader2, UserPlus } from 'lucide-react';
 
 import SolobertyLogo from '../../../components/SolobertyLogo';
 import AuthSwitch from '../../../components/Auth/AuthSwitch';
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login, loading, error, clearError } = useAuth();
+
+  const rawRedirect = searchParams.get('redirect');
+  const safeRedirect =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : '/feed';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -109,7 +116,7 @@ export default function LoginPage() {
         try {
           const userDoc = await getDoc(doc(db, 'users', uid));
           if (userDoc.exists() && userDoc.data()?.profileCompleted) {
-            router.push('/feed');
+            router.push(safeRedirect);
             return;
           }
         } catch (fsErr) {
@@ -245,5 +252,13 @@ export default function LoginPage() {
         <AuthSwitch />
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginContent />
+    </Suspense>
   );
 }
